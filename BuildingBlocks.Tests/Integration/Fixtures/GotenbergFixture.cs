@@ -14,7 +14,7 @@ public sealed class GotenbergFixture : IAsyncLifetime
 {
     private const int Port = 3000;
 
-    private readonly IContainer _container = new ContainerBuilder("gotenberg/gotenberg:8")
+    private readonly IContainer _container = new ContainerBuilder("gotenberg/gotenberg:9")
         .WithPortBinding(Port, assignRandomHostPort: true)
         .WithWaitStrategy(Wait.ForUnixContainer()
             .UntilHttpRequestIsSucceeded(request => request

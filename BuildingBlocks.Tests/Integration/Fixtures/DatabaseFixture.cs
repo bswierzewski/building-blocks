@@ -27,7 +27,7 @@ public abstract class DatabaseFixture : IAsyncLifetime
     /// </summary>
     public DatabaseFixture()
     {
-        _dbContainer = new PostgreSqlBuilder("postgres:18-alpine")
+        _dbContainer = new PostgreSqlBuilder("postgres:19-alpine")
             .WithDatabase("integration_tests_db")
             .WithUsername("postgres")
             .WithPassword("postgres")

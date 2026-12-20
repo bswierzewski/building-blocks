@@ -18,7 +18,7 @@ public sealed class RustFsFixture : IAsyncLifetime
     private const string SecretKey = "test-secret-key";
     private const string DefaultBucket = "tests";
 
-    private readonly IContainer _container = new ContainerBuilder("rustfs/rustfs:1.0.3")
+    private readonly IContainer _container = new ContainerBuilder("rustfs/rustfs:1.1.0")
         .WithPortBinding(S3Port, assignRandomHostPort: true)
         .WithEnvironment("RUSTFS_ACCESS_KEY", AccessKey)
         .WithEnvironment("RUSTFS_SECRET_KEY", SecretKey)
