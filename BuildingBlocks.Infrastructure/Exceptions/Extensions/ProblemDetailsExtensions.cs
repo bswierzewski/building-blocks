@@ -36,7 +36,7 @@ public static class ProblemDetailsExtensions
         [StatusCodes.Status409Conflict] = ("Konflikt", "Operacja koliduje z aktualnym stanem danych."),
         [StatusCodes.Status413PayloadTooLarge] = ("Za duże żądanie", "Wysłane dane są zbyt duże."),
         [StatusCodes.Status415UnsupportedMediaType] = ("Nieobsługiwany typ danych", "Ten typ danych nie jest obsługiwany."),
-        [StatusCodes.Status422UnprocessableEntity] = ("Nie można przetworzyć danych", "Dane mają poprawny format, ale nie można ich przetworzyć."),
+        [StatusCodes.Status422UnprocessableEntity] = ("Nie można przetworzyć danych", "Nie można odczytać lub przetworzyć danych żądania."),
         [StatusCodes.Status429TooManyRequests] = ("Zbyt wiele żądań", "Wykonano zbyt wiele żądań. Spróbuj ponownie za chwilę."),
         [StatusCodes.Status500InternalServerError] = ("Błąd wewnętrzny serwera", "Wystąpił nieoczekiwany błąd. Skontaktuj się z pomocą techniczną."),
         [StatusCodes.Status502BadGateway] = ("Błąd usługi zewnętrznej", "Usługa zewnętrzna zwróciła błąd. Spróbuj ponownie za chwilę."),

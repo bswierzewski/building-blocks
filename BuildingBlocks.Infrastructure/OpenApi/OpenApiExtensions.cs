@@ -56,7 +56,9 @@ public static class OpenApiExtensions
 
             foreach (var (statusCode, response) in operation.Responses.ToArray())
             {
-                if (!IsErrorStatusCode(statusCode) || HasStructuredErrorSchema(response))
+                // Also where a schema is already declared (Wolverine adds plain ProblemDetails): every error of the API is
+                // described the same way, so the generated client has one error type.
+                if (!IsErrorStatusCode(statusCode))
                     continue;
 
                 operation.Responses[statusCode] = CreateProblemDetailsResponse(
@@ -132,7 +134,7 @@ public static class OpenApiExtensions
         => new()
         {
             Description = description,
-            Content = new Dictionary<string, OpenApiMediaType>
+            Content = new Dictionary<string, IOpenApiMediaType>
             {
                 [ProblemJsonContentType] = new OpenApiMediaType
                 {
@@ -144,25 +146,6 @@ public static class OpenApiExtensions
     private static bool IsErrorStatusCode(string statusCode)
         => int.TryParse(statusCode, out var parsedStatusCode)
             && parsedStatusCode >= StatusCodes.Status400BadRequest;
-
-    private static bool HasStructuredErrorSchema(IOpenApiResponse response)
-        => response.Content?.Values.Any(mediaType => !IsEmptySchema(mediaType.Schema)) == true;
-
-    private static bool IsEmptySchema(IOpenApiSchema? schema)
-        => schema switch
-        {
-            null => true,
-            OpenApiSchemaReference => false,
-            OpenApiSchema openApiSchema => openApiSchema.Type is null
-                && string.IsNullOrWhiteSpace(openApiSchema.Format)
-                && openApiSchema.Items is null
-                && openApiSchema.AdditionalProperties is null
-                && (openApiSchema.Properties?.Count ?? 0) == 0
-                && (openApiSchema.AllOf?.Count ?? 0) == 0
-                && (openApiSchema.AnyOf?.Count ?? 0) == 0
-                && (openApiSchema.OneOf?.Count ?? 0) == 0,
-            _ => false
-        };
 
     public static OpenApiOptions AddBearerSecurityScheme(this OpenApiOptions options)
     {

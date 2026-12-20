@@ -65,7 +65,11 @@ public class HostFixture<TEntryPoint> : IAsyncLifetime
                     config.AddJsonFile(Path.Combine(AppContext.BaseDirectory, TestSettingsFile), optional: true));
 
                 builder.ConfigureServices((_, services) => configureServices(services));
-            }, [ConfigurationOverride.Create(configuration)]);
+
+                // Host settings reach the entry point as its arguments, so they are already there when Program reads them.
+                foreach (var (key, value) in configuration)
+                    builder.UseSetting(key, value);
+            });
 
             _started = true;
         }
