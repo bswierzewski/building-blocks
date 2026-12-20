@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Each building block against the real service it talks to, in a container. Needs Docker. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks.Pdf\BuildingBlocks.Pdf.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks.Storage\BuildingBlocks.Storage.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks.Testing.Integration\BuildingBlocks.Testing.Integration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

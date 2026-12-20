@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace BuildingBlocks.Tests.Integration.Fixtures;
+namespace BuildingBlocks.Testing.Integration.Containers;
 
 /// <summary>
 /// Starts Gotenberg, the same HTML to PDF service the local environment uses.

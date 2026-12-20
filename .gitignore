@@ -139,6 +139,8 @@ ipch/
 
 # Visual Studio Trace Files
 *.e2e
+# ...but not the E2E test helpers: their folder ends the same way
+!BuildingBlocks.Testing.E2E/
 
 # TFS 2012 Local Workspace
 $tf/

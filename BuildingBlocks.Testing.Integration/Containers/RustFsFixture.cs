@@ -6,7 +6,7 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Xunit;
 
-namespace BuildingBlocks.Tests.Integration.Fixtures;
+namespace BuildingBlocks.Testing.Integration.Containers;
 
 /// <summary>
 /// Starts RustFS, the same S3-compatible store the local environment uses, with one empty bucket.

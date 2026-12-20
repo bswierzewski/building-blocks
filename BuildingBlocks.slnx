@@ -6,5 +6,10 @@
   <Project Path="BuildingBlocks.Soap/BuildingBlocks.Soap.csproj" />
   <Project Path="BuildingBlocks.Storage/BuildingBlocks.Storage.csproj" />
   <Project Path="BuildingBlocks.Pdf/BuildingBlocks.Pdf.csproj" />
-  <Project Path="BuildingBlocks.Tests/BuildingBlocks.Tests.csproj" />
+  <Project Path="BuildingBlocks.Testing.Integration/BuildingBlocks.Testing.Integration.csproj" />
+  <Project Path="BuildingBlocks.Testing.E2E/BuildingBlocks.Testing.E2E.csproj" />
+  <Folder Name="/Tests/">
+    <Project Path="Tests/BuildingBlocks.Unit.Tests/BuildingBlocks.Unit.Tests.csproj" />
+    <Project Path="Tests/BuildingBlocks.Integration.Tests/BuildingBlocks.Integration.Tests.csproj" />
+  </Folder>
 </Solution>
