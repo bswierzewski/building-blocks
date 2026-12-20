@@ -7,7 +7,7 @@ using Microsoft.OpenApi;
 namespace BuildingBlocks.Infrastructure.OpenApi;
 
 /// <summary>
-/// Provides extension methods for configuring OpenAPI options to include standardized RFC 7807 Problem Details error
+/// Provides extension methods for configuring OpenAPI options to include standardized RFC 9457 Problem Details error
 /// responses and schema enhancements.
 /// </summary>
 public static class OpenApiExtensions
@@ -19,31 +19,6 @@ public static class OpenApiExtensions
     public static OpenApiOptions AddProblemDetailsResponses(this OpenApiOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-
-        options.AddSchemaTransformer((schema, context, _) =>
-        {
-            if (context.JsonTypeInfo.Type != typeof(HttpValidationProblemDetails)
-                || schema is not OpenApiSchema openApiSchema)
-                return Task.CompletedTask;
-
-            openApiSchema.Description ??= "RFC 7807 validation-style problem details returned by the API.";
-            openApiSchema.Properties ??= new Dictionary<string, IOpenApiSchema>();
-
-            openApiSchema.Properties.TryAdd("traceId", new OpenApiSchema
-            {
-                Type = JsonSchemaType.String,
-                Description = "The trace identifier for request tracking."
-            });
-
-            openApiSchema.Properties.TryAdd("timestamp", new OpenApiSchema
-            {
-                Type = JsonSchemaType.String,
-                Format = "date-time",
-                Description = "Timestamp when the error occurred in UTC."
-            });
-
-            return Task.CompletedTask;
-        });
 
         options.AddOperationTransformer(async (operation, context, cancellationToken) =>
         {
