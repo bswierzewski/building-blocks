@@ -1,7 +1,6 @@
 using Alba;
 using BuildingBlocks.Infrastructure.Modules.Extensions;
 using BuildingBlocks.Testing.Integration.Http;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -20,12 +19,6 @@ namespace BuildingBlocks.Testing.Integration.Hosting;
 public abstract class IntegrationSystem<TEntryPoint> : IAsyncLifetime
     where TEntryPoint : class
 {
-    /// <summary>
-    /// Settings file the test project copies to its output directory; loaded after every other source, so that whatever
-    /// the developer's machine provides (user secrets, local files) does not reach the tests.
-    /// </summary>
-    public const string SettingsFile = "appsettings.Testing.json";
-
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:19-alpine").Build();
     private IAlbaHost? _host;
 
@@ -39,6 +32,12 @@ public abstract class IntegrationSystem<TEntryPoint> : IAsyncLifetime
     /// <summary>A client signed in as the given user.</summary>
     public ApiClient As(string userId) => new(Host, TestJwt.Create(userId));
 
+    /// <summary>
+    /// Settings of the host that only the application knows, such as placeholders for the services it would reach outside
+    /// but the options still check. They are given to the host as arguments, so they are the same on every machine.
+    /// </summary>
+    protected virtual IReadOnlyDictionary<string, string> Settings { get; } = new Dictionary<string, string>();
+
     public async ValueTask InitializeAsync()
     {
         await _database.StartAsync();
@@ -51,8 +50,8 @@ public abstract class IntegrationSystem<TEntryPoint> : IAsyncLifetime
             foreach (var (key, value) in TestJwt.Settings)
                 builder.UseSetting(key, value);
 
-            builder.ConfigureAppConfiguration((_, config) =>
-                config.AddJsonFile(Path.Combine(AppContext.BaseDirectory, SettingsFile), optional: true));
+            foreach (var (key, value) in Settings)
+                builder.UseSetting(key, value);
 
             builder.ConfigureServices((_, services) => ConfigureServices(services));
         });

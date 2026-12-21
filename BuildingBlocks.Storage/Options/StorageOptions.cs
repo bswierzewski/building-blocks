@@ -13,11 +13,13 @@ public sealed class StorageOptions
     /// <summary>
     /// Endpoint of the S3-compatible service. Leave empty to talk to AWS S3 in <see cref="Region"/>.
     /// </summary>
+    // @env-hosts: api
+    // @env-doc: Object store. Aspire starts one locally and provides these; fill them in only to run a host on its own.
     // @env: Storage__ServiceUrl=
     [Url]
     public string? ServiceUrl { get; set; }
 
-    // @env: Storage__Region=us-east-1
+    // @env: Storage__Region=
     [Required]
     public string Region { get; set; } = "us-east-1";
 

@@ -20,7 +20,7 @@ public sealed class StorageModule : IModule
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
-        // Not validated on start: the migrator and the seeder load every module but have no storage configuration.
+        // Not validated on start: the migrator loads every module but have no storage configuration.
         // The API reads the options in InitializeAsync, so a bad configuration still stops it at startup.
         services.AddOptions<StorageOptions>()
             .Bind(configuration.GetSection(StorageOptions.SectionName))

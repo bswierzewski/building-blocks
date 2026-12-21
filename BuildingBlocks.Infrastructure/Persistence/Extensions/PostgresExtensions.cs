@@ -22,6 +22,9 @@ public static class PostgresExtensions
     /// </summary>
     public static NpgsqlDataSource AddPostgresDataSource(this IServiceCollection services, IConfiguration configuration, string connectionStringName)
     {
+        // @env-hosts: api, migrator
+        // @env-doc: Connection string of the database. Aspire provides it locally; fill it in only to run a host on its own.
+        // @env: ConnectionStrings__Default=
         var connectionString = configuration.GetConnectionString(connectionStringName)
             ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' not found in configuration.");
 

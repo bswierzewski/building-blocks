@@ -7,6 +7,7 @@ public sealed class BuildOptions
 {
     public const string SectionName = "Build";
 
+    // @env-hosts: api
     // @env: Build__Version=
     public string? Version { get; set; }
 

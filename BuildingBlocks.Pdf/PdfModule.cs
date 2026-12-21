@@ -17,7 +17,8 @@ namespace BuildingBlocks.Pdf;
 /// </summary>
 public sealed class PdfModule : IModule
 {
-    private const string SectionName = "Gotenberg";
+    /// <summary>The configuration section of the PDF service.</summary>
+    public const string SectionName = "Gotenberg";
 
     // Rendering a document takes much longer than a regular API call, and repeating it is safe.
     private static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(90);
@@ -26,11 +27,13 @@ public sealed class PdfModule : IModule
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
+        // @env-hosts: api
+        // @env-doc: PDF service. Aspire starts one locally and provides the address; fill it in only to run a host on its own.
         // @env: Gotenberg__ServiceUrl=
         // @env: Gotenberg__BasicAuthUsername=
         // @env: Gotenberg__BasicAuthPassword=
         //
-        // Not validated on start: the migrator and the seeder load every module but have no Gotenberg configuration.
+        // Not validated on start: the migrator loads every module but have no Gotenberg configuration.
         // The API reads the options in InitializeAsync, so a bad configuration still stops it at startup.
         services.AddOptions<GotenbergSharpClientOptions>()
             .Bind(configuration.GetSection(SectionName))
