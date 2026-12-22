@@ -26,7 +26,8 @@ public static class IdentityExtensions
         services.AddHttpContextAccessor();
         services.AddOptions<IdentityOptions>()
             .Bind(section)
-            .ValidateDataAnnotations();
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         // Stateless (reads the ambient HttpContext), and singleton so audit interceptors can resolve it from the root provider.
         services.TryAddSingleton<ICurrentUser, CurrentUser>();

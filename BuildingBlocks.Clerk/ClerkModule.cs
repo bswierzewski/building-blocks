@@ -21,8 +21,12 @@ public sealed class ClerkModule : IModule
     /// </summary>
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
+        // Checked when a host starts, so a missing key stops the API at once instead of failing the first call to Clerk.
+        // The migrator loads every module but never starts its host, so it needs no key.
         services.AddOptions<ClerkOptions>()
-            .Bind(configuration.GetSection(ClerkOptions.SectionName));
+            .Bind(configuration.GetSection(ClerkOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddTransient<ClerkAuthenticationHandler>();
 

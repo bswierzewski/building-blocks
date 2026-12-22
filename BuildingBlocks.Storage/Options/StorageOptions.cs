@@ -13,25 +13,24 @@ public sealed class StorageOptions
     /// <summary>
     /// Endpoint of the S3-compatible service. Leave empty to talk to AWS S3 in <see cref="Region"/>.
     /// </summary>
-    // @env-hosts: api
-    // @env-doc: Object store. Aspire starts one locally and provides these; fill them in only to run a host on its own.
-    // @env: Storage__ServiceUrl=
+    // Object store. Aspire starts one locally and provides these; fill them in only to run a host on its own.
+    // @env: Storage__ServiceUrl
     [Url]
     public string? ServiceUrl { get; set; }
 
-    // @env: Storage__Region=
+    // @env: Storage__Region=us-east-1
     [Required]
     public string Region { get; set; } = "us-east-1";
 
-    // @env: Storage__AccessKey=
+    // @env: Storage__AccessKey
     [Required]
     public string? AccessKey { get; set; }
 
-    // @env: Storage__SecretKey=
+    // @env: Storage__SecretKey
     [Required]
     public string? SecretKey { get; set; }
 
-    // @env: Storage__Bucket=
+    // @env: Storage__Bucket
     [Required]
     public string? Bucket { get; set; }
 
@@ -40,6 +39,6 @@ public sealed class StorageOptions
     /// automatically: path style when <see cref="ServiceUrl"/> is set (emulators and most S3-compatible services need it),
     /// the host style of AWS S3 otherwise.
     /// </summary>
-    // @env: Storage__ForcePathStyle=
+    // @env: Storage__ForcePathStyle
     public bool? ForcePathStyle { get; set; }
 }

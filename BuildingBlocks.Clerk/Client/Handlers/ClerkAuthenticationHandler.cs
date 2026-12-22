@@ -14,12 +14,7 @@ public sealed class ClerkAuthenticationHandler(IOptions<ClerkOptions> options) :
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
-        var secretKey = options.Value.SecretKey;
-
-        if (string.IsNullOrWhiteSpace(secretKey))
-            throw new InvalidOperationException("Clerk SecretKey is not configured.");
-
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.SecretKey);
 
         return base.SendAsync(request, cancellationToken);
     }

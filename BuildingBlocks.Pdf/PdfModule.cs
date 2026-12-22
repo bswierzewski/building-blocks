@@ -27,13 +27,12 @@ public sealed class PdfModule : IModule
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
-        // @env-hosts: api
-        // @env-doc: PDF service. Aspire starts one locally and provides the address; fill it in only to run a host on its own.
-        // @env: Gotenberg__ServiceUrl=
-        // @env: Gotenberg__BasicAuthUsername=
-        // @env: Gotenberg__BasicAuthPassword=
+        // PDF service. Aspire starts one locally and provides the address; fill it in only to run a host on its own.
+        // @env: Gotenberg__ServiceUrl
+        // @env: Gotenberg__BasicAuthUsername
+        // @env: Gotenberg__BasicAuthPassword
         //
-        // Not validated on start: the migrator loads every module but have no Gotenberg configuration.
+        // Not validated on start: the migrator loads every module but has no Gotenberg configuration.
         // The API reads the options in InitializeAsync, so a bad configuration still stops it at startup.
         services.AddOptions<GotenbergSharpClientOptions>()
             .Bind(configuration.GetSection(SectionName))
