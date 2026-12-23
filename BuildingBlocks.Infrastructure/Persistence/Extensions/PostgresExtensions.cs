@@ -17,22 +17,31 @@ public static class PostgresExtensions
     /// <summary>Per-schema EF migrations history table, named in snake_case like the rest of the database.</summary>
     public const string MigrationsHistoryTable = "__ef_migrations_history";
 
+    // Stands in at design time, where `dotnet ef` builds the model without ever connecting.
+    private const string DesignTimeConnectionString = "Host=localhost;Database=design_time";
+
     /// <summary>
-    /// Registers the shared PostgreSQL data source used by module DbContexts and Wolverine persistence.
+    /// Registers the shared PostgreSQL data source used by module DbContexts and Wolverine persistence. It is built on
+    /// first use, and the container disposes it.
     /// </summary>
-    public static NpgsqlDataSource AddPostgresDataSource(this IServiceCollection services, IConfiguration configuration, string connectionStringName)
+    public static IServiceCollection AddPostgresDataSource(this IServiceCollection services, string connectionStringName)
     {
-        // Connection string of the database. Aspire provides it locally; fill it in only to run a host on its own.
-        var connectionString = configuration.GetConnectionString(connectionStringName)
-            ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' not found in configuration.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionStringName);
 
-        var dataSource = new NpgsqlDataSourceBuilder(connectionString)
-            .EnableDynamicJson()
-            .Build();
+        services.TryAddSingleton(sp =>
+        {
+            // Connection string of the database. Aspire provides it locally; fill it in only to run a host on its own.
+            var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString(connectionStringName)
+                ?? (EF.IsDesignTime
+                    ? DesignTimeConnectionString
+                    : throw new InvalidOperationException($"Connection string '{connectionStringName}' not found in configuration."));
 
-        services.TryAddSingleton(dataSource);
+            return new NpgsqlDataSourceBuilder(connectionString)
+                .EnableDynamicJson()
+                .Build();
+        });
 
-        return dataSource;
+        return services;
     }
 
     /// <summary>

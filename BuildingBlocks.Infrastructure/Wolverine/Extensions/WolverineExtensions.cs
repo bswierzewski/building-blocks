@@ -3,7 +3,6 @@ using BuildingBlocks.Core.Interfaces;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.FluentValidation;
@@ -31,24 +30,12 @@ public static class WolverineExtensions
     }
 
     /// <summary>
-    /// Registers Wolverine in metadata-only mode for scenarios such as build-time OpenAPI generation,
-    /// where HTTP endpoints must be discovered without activating database-backed messaging infrastructure.
+    /// Registers shared Wolverine infrastructure for the provided modules, with the durable outbox and EF Core
+    /// transactions on the PostgreSQL data source of the container (<c>AddPostgresDataSource</c>).
     /// </summary>
     public static void AddWolverine(
         this WebApplicationBuilder builder,
         IModule[] modules,
-        Action<WolverineOptions>? configure = null)
-    {
-        builder.AddWolverine(modules, dataSource: null, configure);
-    }
-
-    /// <summary>
-    /// Registers shared Wolverine infrastructure for the provided modules.
-    /// </summary>
-    public static void AddWolverine(
-        this WebApplicationBuilder builder,
-        IModule[] modules,
-        NpgsqlDataSource? dataSource,
         Action<WolverineOptions>? configure = null)
     {
         // Register attribute-driven Wolverine HTTP endpoints.
@@ -63,22 +50,16 @@ public static class WolverineExtensions
             // failures are automatically converted to structured problem details responses.
             opts.UseFluentValidation();
 
-            // Metadata-only modes such as build-time OpenAPI generation don't provision a database connection.
-            // In those modes we still want Wolverine to discover HTTP endpoints, but we must skip the durable
-            // outbox and EF transaction wiring because both require a live PostgreSQL-backed data source.
-            if (dataSource is not null)
-            {
-                // Use the durable outbox pattern with PostgreSQL to ensure messages are not lost in the event of a failure
-                opts.PersistMessagesWithPostgresql(dataSource, "wolverine");
+            // Use the durable outbox pattern with PostgreSQL to ensure messages are not lost in the event of a failure.
+            opts.PersistMessagesWithPostgresqlUsingDataSourceFromContainer(schemaName: "wolverine");
 
-                // Enlist Wolverine in EF Core transactions so that message dispatch and database
-                // writes participate in the same unit of work and commit atomically.
-                opts.UseEntityFrameworkCoreTransactions();
+            // Enlist Wolverine in EF Core transactions so that message dispatch and database
+            // writes participate in the same unit of work and commit atomically.
+            opts.UseEntityFrameworkCoreTransactions();
 
-                // Automatically wrap every handler that opens a DbContext in the transactional
-                // outbox policy without requiring per-handler opt-in attributes.
-                opts.Policies.AutoApplyTransactions();
-            }
+            // Automatically wrap every handler that opens a DbContext in the transactional
+            // outbox policy without requiring per-handler opt-in attributes.
+            opts.Policies.AutoApplyTransactions();
 
             // Scan each module assembly so Wolverine discovers its HTTP endpoints,
             // message handlers, and any module-specific middleware or policies.
@@ -89,6 +70,5 @@ public static class WolverineExtensions
             // this shared helper — useful for application-specific transports or policies.
             configure?.Invoke(opts);
         });
-
     }
 }
