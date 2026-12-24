@@ -1,18 +1,17 @@
 using System.Globalization;
 using BuildingBlocks.Core.Interfaces;
 using FluentValidation;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.FluentValidation;
-using Wolverine.Http;
 using Wolverine.Postgresql;
 
 namespace BuildingBlocks.Infrastructure.Wolverine.Extensions;
 
 /// <summary>
-/// Provides Wolverine bootstrap extension methods for modular ASP.NET Core applications.
+/// Provides Wolverine bootstrap extension methods for modular applications.
 /// </summary>
 public static class WolverineExtensions
 {
@@ -31,20 +30,18 @@ public static class WolverineExtensions
 
     /// <summary>
     /// Registers shared Wolverine infrastructure for the provided modules, with the durable outbox and EF Core
-    /// transactions on the PostgreSQL data source of the container (<c>AddPostgresDataSource</c>).
+    /// transactions on the PostgreSQL data source of the container (<c>AddPostgresDataSource</c>). A host that serves
+    /// Wolverine HTTP endpoints also calls <c>AddWolverineHttp</c>.
     /// </summary>
     public static void AddWolverine(
-        this WebApplicationBuilder builder,
+        this IHostApplicationBuilder builder,
         IModule[] modules,
         Action<WolverineOptions>? configure = null)
     {
-        // Register attribute-driven Wolverine HTTP endpoints.
-        builder.Services.AddWolverineHttp();
-
         // Validation messages are shown to users as they are, so use FluentValidation's built-in Polish translations.
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("pl");
 
-        builder.Host.UseWolverine(opts =>
+        builder.UseWolverine(opts =>
         {
             // Enable FluentValidation integration so message and HTTP handler validation
             // failures are automatically converted to structured problem details responses.
